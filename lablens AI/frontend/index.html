@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabLens AI - Medical Blood Report Decoder</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-slate-800 antialiased">
+
+    <!-- Login / Sign Up Screen -->
+    <section id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl border border-slate-100 shadow-xl shadow-teal-900/5 p-8">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="bg-teal-500 text-white p-3 rounded-2xl shadow-md shadow-teal-500/20 mb-3">
+                    <i data-lucide="activity" class="w-7 h-7"></i>
+                </div>
+                <h1 class="font-bold text-2xl tracking-tight text-slate-900 flex items-center gap-1.5">
+                    LabLens <span class="text-teal-600 font-extrabold text-sm bg-teal-50 px-2 py-0.5 rounded-md">AI</span>
+                </h1>
+                <p class="text-xs text-slate-400 font-medium mt-1">Sign in to decode & track your blood reports</p>
+            </div>
+
+            <!-- Mode Toggle Tabs -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-6">
+                <button id="tabLogin" type="button" class="py-2 text-xs font-bold rounded-lg bg-white text-teal-700 shadow-sm transition cursor-pointer">
+                    Login
+                </button>
+                <button id="tabSignup" type="button" class="py-2 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-700 transition cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <form id="authForm" class="space-y-4">
+                <div id="nameField" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input type="text" id="authName" placeholder="e.g. Adesh Singh" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email or Mobile Number</label>
+                    <input type="text" id="authIdentifier" required placeholder="you@example.com or 9876543210" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="authPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                </div>
+
+                <p id="authError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-3 py-2"></p>
+
+                <button id="authSubmitBtn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md shadow-teal-600/10 transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Login to Dashboard
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main Dashboard Wrapper -->
+    <div id="appWrapper" class="hidden pb-12">
+        <header class="bg-white border-b border-slate-100 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-teal-500 text-white p-2 rounded-xl shadow-md shadow-teal-500/20">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-xl tracking-tight text-slate-900 flex items-center gap-1.5">
+                            LabLens <span class="text-teal-600 font-extrabold text-sm bg-teal-50 px-2 py-0.5 rounded-md">AI</span>
+                        </span>
+                        <p class="text-xs text-slate-400 font-medium">Medical Blood Report Decoder</p>
+                    </div>
+                </div>
+
+                <nav id="topNav" class="hidden md:flex items-center space-x-1 text-sm font-medium text-slate-600">
+                    <a href="#dashboardSection" data-nav="dashboardSection" class="nav-link px-3 py-2 bg-teal-50 text-teal-600 rounded-lg flex items-center gap-2 transition">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                    </a>
+                    <a href="#uploadSection" data-nav="uploadSection" class="nav-link px-3 py-2 hover:bg-slate-50 hover:text-slate-900 rounded-lg flex items-center gap-2 transition">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload & Analysis
+                    </a>
+                    <a href="#trendSection" data-nav="trendSection" class="nav-link px-3 py-2 hover:bg-slate-50 hover:text-slate-900 rounded-lg flex items-center gap-2 transition">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i> Health Trends
+                    </a>
+                    <a href="#historySection" data-nav="historySection" class="nav-link px-3 py-2 hover:bg-slate-50 hover:text-slate-900 rounded-lg flex items-center gap-2 transition">
+                        <i data-lucide="history" class="w-4 h-4"></i> Report History
+                    </a>
+                </nav>
+
+                <div class="flex items-center space-x-3">
+                    <button id="langToggle" class="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition shadow-sm cursor-pointer">
+                        <i data-lucide="languages" class="w-4 h-4"></i>
+                        <span id="langText">English / Hinglish</span>
+                    </button>
+
+                    <div class="flex items-center space-x-2.5 border-l pl-3 border-slate-200">
+                        <div id="profileAvatar" class="w-9 h-9 rounded-full bg-teal-600 text-white font-bold text-sm flex items-center justify-center shadow-sm border-2 border-teal-500/20">
+                            A
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <p id="profileName" class="text-sm font-semibold text-slate-800 leading-none">User</p>
+                            <span id="profileEmail" class="text-[10px] text-slate-400 font-medium">Signed in</span>
+                        </div>
+                        <button id="logoutBtn" title="Logout" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="dashboardSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 scroll-mt-20">
+
+            <div id="uploadSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 scroll-mt-20">
+
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-5 h-5 text-teal-600"></i> Upload New Blood Report
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">Supported formats: PDF, JPG, PNG (Max 10MB)</p>
+
+                        <div id="dropZone" class="border-2 border-dashed border-teal-200 hover:border-teal-400 rounded-xl bg-teal-50/20 p-5 text-center cursor-pointer transition group">
+                            <input type="file" id="fileInput" class="hidden" accept=".pdf,image/*">
+                            <div class="flex flex-col items-center justify-center">
+                                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-sm text-teal-600 group-hover:scale-110 transition mb-3">
+                                    <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-700">Choose File or Drag Here</p>
+                                <p class="text-[11px] text-slate-400 mt-1" id="fileNameDisplay">No file selected</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Test Date</label>
+                            <input type="date" id="testDate" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                        </div>
+                    </div>
+
+                    <button id="analyzeBtn" class="mt-5 w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md shadow-teal-600/10 hover:shadow-teal-600/20 transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Analyze Report
+                    </button>
+                </div>
+
+                <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div class="bg-blue-50 text-blue-600 p-2.5 rounded-xl">
+                                <i data-lucide="test-tube-2" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold text-slate-400">Total Biomarkers</p>
+                            <h4 id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-0.5">0 Tests</h4>
+                            <span class="text-[10px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-1">Full Profile</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div class="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold text-slate-400">Normal</p>
+                            <h4 id="kpiNormal" class="text-2xl font-bold text-slate-800 mt-0.5">0</h4>
+                            <span class="text-[10px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-1">Healthy level</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div class="bg-amber-50 text-amber-600 p-2.5 rounded-xl">
+                                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold text-slate-400">Borderline</p>
+                            <h4 id="kpiBorderline" class="text-2xl font-bold text-slate-800 mt-0.5">0</h4>
+                            <span class="text-[10px] font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full inline-block mt-1">Keep an eye</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div class="bg-rose-50 text-rose-600 p-2.5 rounded-xl">
+                                <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold text-slate-400">Needs Attention</p>
+                            <h4 id="kpiAttention" class="text-2xl font-bold text-slate-800 mt-0.5">0</h4>
+                            <span class="text-[10px] font-medium text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full inline-block mt-1">High/Low levels</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900">Report Breakdown</h2>
+                                <p id="reportMeta" class="text-xs text-slate-400">Upload a blood report to view breakdown</p>
+                            </div>
+                            <span id="extractBadge" class="text-xs font-semibold bg-slate-100 text-slate-500 px-3 py-1 rounded-full border border-slate-200">No Report Loaded</span>
+                        </div>
+
+                        <div class="space-y-4" id="biomarkerList"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div id="trendSection" class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm scroll-mt-20">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">6-Month Health Trend</h3>
+                                <p class="text-xs text-slate-400">Track biomarkers over time</p>
+                            </div>
+                            <select id="trendSelector" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-1 focus:ring-teal-500">
+                                <option value="">No data yet</option>
+                            </select>
+                        </div>
+
+                        <div class="h-64 w-full relative">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+
+                        <div class="mt-4 flex items-center justify-between bg-teal-50/30 border border-teal-50/50 rounded-xl p-3">
+                            <div class="flex items-center gap-2">
+                                <span class="flex h-2.5 w-2.5 relative">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-500"></span>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-600">Trend Status</span>
+                            </div>
+                            <span id="trendChangeNote" class="text-xs font-bold text-slate-500 flex items-center gap-1">
+                                <i data-lucide="activity" class="w-3.5 h-3.5"></i> Waiting for report
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="historySection" class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm scroll-mt-20">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-slate-900">Recent Reports History</h3>
+                            <span class="text-xs text-teal-600 font-bold">Saved Reports</span>
+                        </div>
+                        <div id="historyList" class="space-y-3">
+                            <p class="text-xs text-slate-400">No reports uploaded yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-8 bg-amber-50 border border-amber-200/60 rounded-2xl p-4 text-center">
+                <p class="text-xs text-amber-800 font-medium flex items-center justify-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600"></i>
+                    <span><strong>Disclaimer:</strong> LabLens AI provides an educational & visual breakdown of biomarkers. It does NOT replace professional medical advice, diagnosis, or treatment. Please consult a qualified doctor before altering medication or diet.</span>
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
