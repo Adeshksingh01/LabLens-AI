@@ -1,6 +1,6 @@
 lucide.createIcons();
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "https://lablens-ai-backend-w05g.onrender.com";
 
 let isHinglish = true;
 let isSignupMode = false;
