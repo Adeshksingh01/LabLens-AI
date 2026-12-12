@@ -1,4 +1,3 @@
-Lablens AI live URL: https://lablens-ai.onrender.com/
 # 🩺 LabLens AI — Medical Blood Report Decoder
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
